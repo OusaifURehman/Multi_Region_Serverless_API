@@ -229,10 +229,9 @@ function renderRecords() {
   if (!table) return;
 
   const search = ($("recordSearch")?.value || "").toLowerCase();
-
   const filtered = state.records.filter((record) => {
     return (
-      (record.title || "").toLowerCase().includes(search) ||
+      (record.title || record.name || "").toLowerCase().includes(search) ||
       (record.description || "").toLowerCase().includes(search)
     );
   });
@@ -240,49 +239,61 @@ function renderRecords() {
   table.innerHTML = "";
 
   if (filtered.length === 0) {
-    table.innerHTML = `
-      <tr>
-        <td colspan="4" class="empty-state">No records found.</td>
-      </tr>
-    `;
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "empty-state";
+    cell.textContent = "No records found.";
+    row.appendChild(cell);
+    table.appendChild(row);
   } else {
     filtered.forEach((record) => {
       const row = document.createElement("tr");
-
       const titleCell = document.createElement("td");
       const descriptionCell = document.createElement("td");
       const dateCell = document.createElement("td");
       const regionCell = document.createElement("td");
+      const actionsCell = document.createElement("td");
 
-      titleCell.textContent = record.title || "Untitled";
+      titleCell.textContent = record.title || record.name || "Untitled";
       descriptionCell.textContent = record.description || "—";
+      dateCell.textContent = record.updatedAt
+        ? new Date(record.updatedAt).toLocaleString() + " (updated)"
+        : (record.createdAt ? new Date(record.createdAt).toLocaleString() : "—");
+      regionCell.textContent = record.createdInRegion || record.region || "—";
 
-      dateCell.textContent = record.createdAt
-        ? new Date(record.createdAt).toLocaleString()
-        : "—";
+      const viewButton = document.createElement("button");
+      viewButton.type = "button";
+      viewButton.className = "btn btn-small btn-secondary";
+      viewButton.textContent = "View";
+      viewButton.dataset.action = "view";
+      viewButton.dataset.id = record.id;
 
-      regionCell.textContent =
-        record.createdInRegion || record.region || "Demo";
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "btn btn-small btn-secondary";
+      editButton.textContent = "Edit";
+      editButton.dataset.action = "edit";
+      editButton.dataset.id = record.id;
 
-      row.append(
-        titleCell,
-        descriptionCell,
-        dateCell,
-        regionCell
-      );
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "btn btn-small btn-danger";
+      deleteButton.textContent = "Delete";
+      deleteButton.dataset.action = "delete";
+      deleteButton.dataset.id = record.id;
 
+      actionsCell.className = "record-actions";
+      actionsCell.append(viewButton, editButton, deleteButton);
+      row.append(titleCell, descriptionCell, dateCell, regionCell, actionsCell);
       table.appendChild(row);
     });
   }
 
   if ($("recordsLabel")) {
-    $("recordsLabel").textContent =
-      `${filtered.length} record(s) shown`;
+    $("recordsLabel").textContent = `${filtered.length} of ${state.records.length} record(s) shown`;
   }
-
-  if ($("recordCount")) {
-    $("recordCount").textContent = state.records.length;
-  }
+  if ($("recordCount")) $("recordCount").textContent = state.records.length;
 }
 
 function renderActivity() {
@@ -752,6 +763,95 @@ function createRecord(title, description) {
   });
 }
 
+// READ, UPDATE AND DELETE INDIVIDUAL RECORDS
+
+async function openRecordView(id) {
+  try {
+    const result = await apiRequest("GET", `/items/${encodeURIComponent(id)}`);
+    const record = result.item;
+    if (!record) throw new Error("Record was not returned by the API.");
+
+    $("recordModalTitle").textContent = "Record details";
+    $("recordModalForm").classList.add("hidden");
+    $("recordModalBody").classList.remove("hidden");
+    $("recordModalBody").textContent =
+      `Title: ${record.title || record.name || "Untitled"}\n\nDescription: ${record.description || "—"}\n\nID: ${record.id}\n\nCreated: ${record.createdAt ? new Date(record.createdAt).toLocaleString() : "—"}\n\nUpdated: ${record.updatedAt ? new Date(record.updatedAt).toLocaleString() : "Not updated"}\n\nRegion: ${record.createdInRegion || record.region || "—"}`;
+    $("recordModal").classList.remove("hidden");
+  } catch (error) {
+    showToast("Could not view record: " + error.message);
+  }
+}
+
+function openRecordEdit(id) {
+  const record = state.records.find((item) => String(item.id) === String(id));
+  if (!record) {
+    showToast("Record not found. Refresh and try again.");
+    return;
+  }
+
+  $("recordModalTitle").textContent = "Update record";
+  $("recordModalBody").classList.add("hidden");
+  $("recordModalForm").classList.remove("hidden");
+  $("editRecordId").value = record.id;
+  $("editRecordTitle").value = record.title || record.name || "";
+  $("editRecordDescription").value = record.description || "";
+  $("recordModal").classList.remove("hidden");
+}
+
+function closeRecordModal() {
+  $("recordModal").classList.add("hidden");
+}
+
+async function saveRecordChanges(event) {
+  event.preventDefault();
+  const id = $("editRecordId").value;
+  const title = $("editRecordTitle").value.trim();
+  const description = $("editRecordDescription").value.trim();
+
+  if (!title || !description) {
+    showToast("Title and description are required.");
+    return;
+  }
+
+  const saveButton = $("saveRecordBtn");
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
+
+  try {
+    await apiRequest("PUT", `/items/${encodeURIComponent(id)}`, { title, description });
+    closeRecordModal();
+    await loadRecords();
+    showToast("Record updated successfully.");
+    addActivity("Record updated", `"${title}" was updated in DynamoDB.`);
+  } catch (error) {
+    showToast("Update failed: " + error.message);
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Save changes";
+  }
+}
+
+async function deleteRecord(id) {
+  const record = state.records.find((item) => String(item.id) === String(id));
+  if (!record) {
+    showToast("Record not found. Refresh and try again.");
+    return;
+  }
+
+  if (!window.confirm(`Permanently delete "${record.title || record.name || "this record"}"?`)) return;
+
+  try {
+    await apiRequest("DELETE", `/items/${encodeURIComponent(id)}`);
+    state.records = state.records.filter((item) => String(item.id) !== String(id));
+    renderRecords();
+    renderDashboard();
+    showToast("Record deleted successfully.");
+    addActivity("Record deleted", `"${record.title || record.name || id}" was deleted from DynamoDB.`);
+  } catch (error) {
+    showToast("Delete failed: " + error.message);
+  }
+}
+
 // SETTINGS
 
 function loadSettings() {
@@ -964,6 +1064,23 @@ function initialise() {
       );
     }
   });
+
+  $("recordsTable").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const { action, id } = button.dataset;
+    if (action === "view") openRecordView(id);
+    if (action === "edit") openRecordEdit(id);
+    if (action === "delete") deleteRecord(id);
+  });
+
+  $("recordModalClose").addEventListener("click", closeRecordModal);
+  $("recordModalCancel").addEventListener("click", closeRecordModal);
+  $("recordModal").addEventListener("click", (event) => {
+    if (event.target === $("recordModal")) closeRecordModal();
+  });
+  $("recordModalForm").addEventListener("submit", saveRecordChanges);
 
   $("recordSearch").addEventListener(
     "input",
