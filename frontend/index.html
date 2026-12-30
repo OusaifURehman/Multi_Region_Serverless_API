@@ -169,10 +169,10 @@
               <h2>Asia Pacific (Sydney)</h2>
               <p>Deployed primary serverless API</p>
               <div class="detail-list">
-                <div><span>AWS Region</span><strong>us-east-1</strong></div>
+                <div><span>AWS Region</span><strong>ap-southeast-2</strong></div>
                 <div><span>Role</span><strong>Primary</strong></div>
-                <div><span>Service</span><strong>AWS Lambda</strong></div>
-                <div><span>Database</span><strong>DynamoDB</strong></div>
+                <div><span>Service</span><strong>Not deployed</strong></div>
+                <div><span>Database</span><strong>Not configured</strong></div>
               </div>
             </article>
 
@@ -184,8 +184,8 @@
               <h2>Secondary Region (Not Deployed)</h2>
               <p>No secondary API deployment</p>
               <div class="detail-list">
-                <div><span>AWS Region</span><strong>eu-west-1</strong></div>
-                <div><span>Role</span><strong>Secondary</strong></div>
+                <div><span>AWS Region</span><strong>Not configured</strong></div>
+                <div><span>Role</span><strong>Planned</strong></div>
                 <div><span>Service</span><strong>AWS Lambda</strong></div>
                 <div><span>Database</span><strong>DynamoDB</strong></div>
               </div>
@@ -228,14 +228,14 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Asia Pacific (Sydney)</td><td>us-east-1</td>
+                    <td>Asia Pacific (Sydney)</td><td>ap-southeast-2</td>
                     <td id="primaryEndpointDisplay">Not configured</td>
                     <td>Primary</td><td id="endpointPrimaryStatus">Online</td>
                   </tr>
                   <tr>
-                    <td>Secondary (not deployed)</td><td>eu-west-1</td>
+                    <td>Secondary (not deployed)</td><td>Not configured</td>
                     <td id="secondaryEndpointDisplay">Not configured</td>
-                    <td>Secondary</td><td id="endpointSecondaryStatus">Online</td>
+                    <td>Secondary</td><td id="endpointSecondaryStatus">Not Deployed</td>
                   </tr>
                 </tbody>
               </table>
@@ -264,7 +264,7 @@
           <div class="health-grid">
             <article class="panel">
               <p class="eyebrow">LIVE PRIMARY REGION</p>
-              <h2>US East</h2>
+              <h2>Asia Pacific (Sydney)</h2>
               <div id="healthPrimary" class="health-result">Not tested</div>
               <p class="muted">ap-southeast-2</p>
             </article>
@@ -345,9 +345,9 @@
             <h3>Database Configuration</h3>
             <div class="detail-list">
               <div><span>Database service</span><strong>Amazon DynamoDB</strong></div>
-              <div><span>Table name</span><strong>HighAvailabilityItems</strong></div>
-              <div><span>Primary region</span><strong>us-east-1</strong></div>
-              <div><span>Secondary region</span><strong>eu-west-1</strong></div>
+              <div><span>Table name</span><strong>ProjectRecords</strong></div>
+              <div><span>Primary region</span><strong>ap-southeast-2</strong></div>
+              <div><span>Secondary region</span><strong>Not configured</strong></div>
               <div><span>Replication model</span><strong>Single-region table</strong></div>
             </div>
             <p class="small-note muted">This is the deployed table configuration. Cross-region replication is not enabled.</p>
@@ -442,7 +442,7 @@
             </div>
             <div class="form-field">
               <label for="tableName">DynamoDB table name</label>
-              <input id="tableName" type="text" value="HighAvailabilityItems">
+              <input id="tableName" type="text" value="ProjectRecords">
             </div>
             <div class="button-row">
               <button class="btn btn-primary" type="submit">Save settings</button>
