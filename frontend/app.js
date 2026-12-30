@@ -709,7 +709,7 @@ function restorePrimary() {
   state.activeRegion = "Asia Pacific (Sydney)";
 
   $("simulationMessage").textContent =
-    "US East has been restored. Primary region is available again.";
+    "Asia Pacific (Sydney) has been restored. Primary region is available again.";
 
   if (wasOffline) {
     addActivity(
