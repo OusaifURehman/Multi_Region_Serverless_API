@@ -936,3 +936,13 @@ td {
   color: var(--text);
   font: 13px/1.7 Arial, Helvetica, sans-serif;
 }
+
+
+.method.put {
+  color: #3e5d91;
+  background: #edf1f8;
+}
+.method.delete {
+  color: #a9443d;
+  background: #f8e9e7;
+}
