@@ -1,0 +1,25 @@
+[
+    {
+        "title": "test",
+        "description": "test descriptionnnnn",
+        "id": "ec264fa9-5139-412b-92fe-6797ef0ea08c",
+        "createdAt": "2026-12-20T11:32:14.634610+00:00",
+        "createdInRegion": "local-test-server"
+    },
+    {
+        "id": "2ad9cc13-8c9f-41d5-af2c-c663c9d20da6",
+        "title": "test",
+        "name": "test",
+        "description": "test description",
+        "createdAt": "2026-12-20T07:50:47.227734+00:00",
+        "createdInRegion": "eu-west-1"
+    },
+    {
+        "id": "1695a67a-a833-4c32-8156-c3ef186b298e",
+        "title": "Failover Test",
+        "name": "Failover Test",
+        "description": "Testing EU West server",
+        "createdAt": "2026-12-20T07:49:31.489250+00:00",
+        "createdInRegion": "eu-west-1"
+    }
+]

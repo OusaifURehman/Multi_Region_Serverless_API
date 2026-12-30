@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HA API | Cloud Operations</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Demo access screen -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-panel">
+      <div class="brand-mark">HA</div>
+      <p class="eyebrow">CLOUD OPERATIONS PLATFORM</p>
+      <h1>High Availability API</h1>
+      <p class="muted">Manage regional endpoints, monitor API health and test automatic failover.</p>
+
+      <form id="loginForm">
+        <label for="userName">Display name</label>
+        <input id="userName" type="text" placeholder="Enter your name" required>
+        <button class="btn btn-primary full-width" type="submit">Open Dashboard</button>
+      </form>
+
+      <p class="small-note">Demo access only. This is not real authentication.</p>
+    </div>
+  </section>
+
+  <!-- Main application -->
+  <div id="appShell" class="app-shell hidden">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark small-mark">HA</div>
+        <div>
+          <strong>HA API</strong>
+          <span>Cloud Operations</span>
+        </div>
+      </div>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="navigation">
+        <button class="nav-link active" data-screen="dashboard">Overview</button>
+        <button class="nav-link" data-screen="regions">Regional Overview</button>
+        <button class="nav-link" data-screen="endpoints">API Endpoints</button>
+        <button class="nav-link" data-screen="health">API Health Check</button>
+        <button class="nav-link" data-screen="failover">Failover Management</button>
+        <button class="nav-link" data-screen="database">Database Overview</button>
+        <button class="nav-link" data-screen="records">API Records</button>
+        <button class="nav-link" data-screen="monitoring">Monitoring & Logs</button>
+        <button class="nav-link" data-screen="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="mode-indicator">
+          <span class="status-dot green"></span>
+          <div>
+            <strong>Demo Mode</strong>
+            <small>Simulated environment</small>
+          </div>
+        </div>
+        <button id="logoutBtn" class="logout-button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SERVERLESS INFRASTRUCTURE</p>
+          <h2 id="pageTitle">Overview</h2>
+        </div>
+        <div class="topbar-right">
+          <span class="demo-tag">DEMO MODE</span>
+          <div class="user-profile">
+            <div class="avatar" id="userAvatar">M</div>
+            <span id="displayUser">User</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- 1. Dashboard -->
+        <section id="dashboard" class="screen active">
+          <div class="page-intro">
+            <div>
+              <h1>System Overview</h1>
+              <p>Monitor the availability of your multi-region serverless API.</p>
+            </div>
+            <button class="btn btn-secondary" id="dashboardRefresh">Refresh data</button>
+          </div>
+
+          <div class="notice">
+            <strong>Demo environment:</strong> Metrics and API responses on this screen are simulated until AWS deployment.
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric">
+              <span class="metric-label">Active Region</span>
+              <strong id="activeRegion">US East</strong>
+              <small><span class="status-dot green"></span> Serving requests</small>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Response Time</span>
+              <strong id="responseTime">-- ms</strong>
+              <small>Last simulated request</small>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Failover Events</span>
+              <strong id="failoverCount">0</strong>
+              <small>Automatic switches</small>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Total Records</span>
+              <strong id="recordCount">0</strong>
+              <small>Demo records</small>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <h2>Regional Availability</h2>
+            <span class="muted">Current simulated status</span>
+          </div>
+
+          <div class="region-grid">
+            <article class="region-card">
+              <div class="region-card-top">
+                <span class="region-code">US</span>
+                <span id="primaryStatus" class="status-pill online">Online</span>
+              </div>
+              <h3>US East</h3>
+              <p>Primary API region</p>
+              <div class="region-detail"><span>Region ID</span><strong>us-east-1</strong></div>
+            </article>
+
+            <article class="region-card">
+              <div class="region-card-top">
+                <span class="region-code">EU</span>
+                <span id="secondaryStatus" class="status-pill online">Online</span>
+              </div>
+              <h3>EU West</h3>
+              <p>Secondary API region</p>
+              <div class="region-detail"><span>Region ID</span><strong>eu-west-1</strong></div>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <h2>Recent Activity</h2>
+            <button class="text-button" data-go="monitoring">View all logs</button>
+          </div>
+          <div id="dashboardActivity" class="activity-list"></div>
+        </section>
+
+        <!-- 2. Regional Overview -->
+        <section id="regions" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>Regional Overview</h1>
+              <p>Review the two regions participating in the high-availability setup.</p>
+            </div>
+          </div>
+
+          <div class="region-grid large-region-grid">
+            <article class="region-card">
+              <div class="region-card-top">
+                <span class="region-code">US</span>
+                <span id="regionPrimaryStatus" class="status-pill online">Online</span>
+              </div>
+              <h2>US East</h2>
+              <p>Primary serverless API</p>
+              <div class="detail-list">
+                <div><span>AWS Region</span><strong>us-east-1</strong></div>
+                <div><span>Role</span><strong>Primary</strong></div>
+                <div><span>Service</span><strong>AWS Lambda</strong></div>
+                <div><span>Database</span><strong>DynamoDB</strong></div>
+              </div>
+            </article>
+
+            <article class="region-card">
+              <div class="region-card-top">
+                <span class="region-code">EU</span>
+                <span id="regionSecondaryStatus" class="status-pill online">Online</span>
+              </div>
+              <h2>EU West</h2>
+              <p>Secondary serverless API</p>
+              <div class="detail-list">
+                <div><span>AWS Region</span><strong>eu-west-1</strong></div>
+                <div><span>Role</span><strong>Secondary</strong></div>
+                <div><span>Service</span><strong>AWS Lambda</strong></div>
+                <div><span>Database</span><strong>DynamoDB</strong></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="panel">
+            <h3>Regional Architecture</h3>
+            <div class="architecture-flow">
+              <div class="architecture-node">Browser Client</div>
+              <span class="flow-arrow">→</span>
+              <div class="architecture-node">Failover Controller</div>
+              <span class="flow-arrow">→</span>
+              <div class="architecture-node">US East / EU West</div>
+              <span class="flow-arrow">→</span>
+              <div class="architecture-node">DynamoDB Global Table</div>
+            </div>
+            <p class="muted small-note">This illustrates the intended architecture. Live AWS resources are not connected in demo mode.</p>
+          </div>
+        </section>
+
+        <!-- 3. API Endpoints -->
+        <section id="endpoints" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>API Endpoints</h1>
+              <p>Review the configured API endpoints for both regions.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-heading">
+              <h3>Configured Endpoints</h3>
+              <span class="demo-tag">SIMULATED</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Region</th><th>Region ID</th><th>Endpoint URL</th><th>Role</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>US East</td><td>us-east-1</td>
+                    <td id="primaryEndpointDisplay">Not configured</td>
+                    <td>Primary</td><td id="endpointPrimaryStatus">Online</td>
+                  </tr>
+                  <tr>
+                    <td>EU West</td><td>eu-west-1</td>
+                    <td id="secondaryEndpointDisplay">Not configured</td>
+                    <td>Secondary</td><td id="endpointSecondaryStatus">Online</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted small-note">Add deployed Function URL values in Settings after AWS setup.</p>
+          </div>
+
+          <div class="panel">
+            <h3>Available API Routes</h3>
+            <div class="route-row"><span class="method get">GET</span><code>/health</code><span>Check API availability</span></div>
+            <div class="route-row"><span class="method get">GET</span><code>/items</code><span>Retrieve database records</span></div>
+            <div class="route-row"><span class="method post">POST</span><code>/items</code><span>Create a new record</span></div>
+          </div>
+        </section>
+
+        <!-- 4. API Health Check -->
+        <section id="health" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>API Health Check</h1>
+              <p>Test whether each configured region can respond to requests.</p>
+            </div>
+            <button class="btn btn-primary" id="testApiBtn">Run health check</button>
+          </div>
+
+          <div class="health-grid">
+            <article class="panel">
+              <p class="eyebrow">PRIMARY REGION</p>
+              <h2>US East</h2>
+              <div id="healthPrimary" class="health-result">Not tested</div>
+              <p class="muted">us-east-1</p>
+            </article>
+            <article class="panel">
+              <p class="eyebrow">SECONDARY REGION</p>
+              <h2>EU West</h2>
+              <div id="healthSecondary" class="health-result">Not tested</div>
+              <p class="muted">eu-west-1</p>
+            </article>
+          </div>
+
+          <div class="panel">
+            <h3>Latest Test Result</h3>
+            <p id="healthSummary" class="muted">No health check has been performed yet.</p>
+            <div class="detail-list">
+              <div><span>Last checked</span><strong id="healthTime">—</strong></div>
+              <div><span>Selected region</span><strong id="healthRegion">—</strong></div>
+              <div><span>Response time</span><strong id="healthLatency">—</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Failover Management -->
+        <section id="failover" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>Failover Management</h1>
+              <p>Simulate regional failure and observe the controller switching regions.</p>
+            </div>
+          </div>
+
+          <div class="notice warning-notice">
+            This control changes simulated availability only. It does not stop or modify any AWS resource.
+          </div>
+
+          <div class="panel">
+            <h3>Primary Region Control</h3>
+            <div class="control-row">
+              <div>
+                <strong>US East availability</strong>
+                <p class="muted">Temporarily simulate a primary region outage.</p>
+              </div>
+              <button id="simulateFailureBtn" class="btn btn-danger">Simulate Primary Failure</button>
+            </div>
+            <div class="detail-list">
+              <div><span>Primary region</span><strong id="failoverPrimaryState">Online</strong></div>
+              <div><span>Secondary region</span><strong id="failoverSecondaryState">Online</strong></div>
+              <div><span>Current serving region</span><strong id="failoverActiveRegion">US East</strong></div>
+              <div><span>Total failover events</span><strong id="failoverTotal">0</strong></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Failover Activity</h3>
+            <p id="simulationMessage" class="muted">No failover simulation has been performed.</p>
+            <button id="restorePrimaryBtn" class="btn btn-secondary">Restore Primary Region</button>
+          </div>
+        </section>
+
+        <!-- 6. Database Overview -->
+        <section id="database" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>Database Overview</h1>
+              <p>View the planned cloud-native database configuration.</p>
+            </div>
+            <span class="demo-tag">NOT CONNECTED</span>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric"><span class="metric-label">Database</span><strong>DynamoDB</strong><small>Cloud-native NoSQL</small></article>
+            <article class="metric"><span class="metric-label">Table</span><strong>HighAvailabilityItems</strong><small>Planned table name</small></article>
+            <article class="metric"><span class="metric-label">Regions</span><strong>2</strong><small>US East and EU West</small></article>
+            <article class="metric"><span class="metric-label">Replication</span><strong>Global</strong><small>Global Tables planned</small></article>
+          </div>
+
+          <div class="panel">
+            <h3>Database Configuration</h3>
+            <div class="detail-list">
+              <div><span>Database service</span><strong>Amazon DynamoDB</strong></div>
+              <div><span>Table name</span><strong>HighAvailabilityItems</strong></div>
+              <div><span>Primary region</span><strong>us-east-1</strong></div>
+              <div><span>Secondary region</span><strong>eu-west-1</strong></div>
+              <div><span>Replication model</span><strong>DynamoDB Global Tables</strong></div>
+            </div>
+            <p class="small-note muted">These are planned project settings, not live database measurements. Actual replication and consistency must be verified after deployment.</p>
+          </div>
+        </section>
+
+        <!-- 7. API Records -->
+        <section id="records" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>API Records</h1>
+              <p>Create and browse records through the demo API.</p>
+            </div>
+            <button class="btn btn-secondary" id="refreshBtn">Refresh records</button>
+          </div>
+
+          <div class="panel">
+            <h3>Create New Record</h3>
+            <form id="recordForm" class="record-form">
+              <div class="form-field">
+                <label for="recordTitle">Record title</label>
+                <input id="recordTitle" type="text" placeholder="e.g. Project test record" required maxlength="100">
+              </div>
+              <div class="form-field">
+                <label for="recordDescription">Description</label>
+                <textarea id="recordDescription" rows="3" placeholder="Enter a short description" required maxlength="500"></textarea>
+              </div>
+              <button id="createRecordBtn" class="btn btn-primary" type="submit">Create record</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="table-heading">
+              <h3>Stored Records</h3>
+              <input id="recordSearch" class="search-input" type="search" placeholder="Search records...">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Title</th><th>Description</th><th>Created</th><th>Region</th></tr></thead>
+                <tbody id="recordsTable"></tbody>
+              </table>
+            </div>
+            <p id="recordsLabel" class="muted small-note">0 records</p>
+          </div>
+        </section>
+
+        <!-- 8. Monitoring and Logs -->
+        <section id="monitoring" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>Monitoring & Activity Logs</h1>
+              <p>Review API requests, health checks and simulated failover events.</p>
+            </div>
+            <button class="btn btn-secondary" id="clearLogsBtn">Clear logs</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-heading">
+              <h3>System Activity</h3>
+              <span class="demo-tag">DEMO EVENTS</span>
+            </div>
+            <div id="activityList" class="activity-list"></div>
+          </div>
+        </section>
+
+        <!-- 9. Settings -->
+        <section id="settings" class="screen">
+          <div class="page-intro">
+            <div>
+              <h1>Settings & Configuration</h1>
+              <p>Configure local demo settings and prepare endpoints for deployment.</p>
+            </div>
+          </div>
+
+          <div class="notice">
+            Endpoint values are saved in this browser for demo purposes. They do not deploy or configure AWS services.
+          </div>
+
+          <form id="settingsForm" class="panel settings-form">
+            <h3>Regional API URLs</h3>
+            <div class="form-field">
+              <label for="primaryUrl">US East Function URL</label>
+              <input id="primaryUrl" type="url" placeholder="https://your-primary-url.lambda-url...">
+            </div>
+            <div class="form-field">
+              <label for="secondaryUrl">EU West Function URL</label>
+              <input id="secondaryUrl" type="url" placeholder="https://your-secondary-url.lambda-url...">
+            </div>
+            <div class="form-field">
+              <label for="timeoutMs">Request timeout (milliseconds)</label>
+              <input id="timeoutMs" type="number" min="500" max="30000" value="3500">
+            </div>
+            <div class="form-field">
+              <label for="tableName">DynamoDB table name</label>
+              <input id="tableName" type="text" value="HighAvailabilityItems">
+            </div>
+            <div class="button-row">
+              <button class="btn btn-primary" type="submit">Save settings</button>
+              <button class="btn btn-secondary" type="button" id="resetSettingsBtn">Reset defaults</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <h3>Application Information</h3>
+            <div class="detail-list">
+              <div><span>Project</span><strong>Multi-Region Serverless API</strong></div>
+              <div><span>Frontend mode</span><strong>Browser-based JavaScript</strong></div>
+              <div><span>Backend</span><strong>AWS Lambda (planned)</strong></div>
+              <div><span>Database</span><strong>Amazon DynamoDB (planned)</strong></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+      <footer class="footer">Multi-Region Serverless High-Availability API <span>Academic Project</span></footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
