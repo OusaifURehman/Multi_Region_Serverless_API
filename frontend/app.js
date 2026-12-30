@@ -6,8 +6,8 @@ const config = window.API_CONFIG;
 const state = {
   user: "",
   primaryAvailable: true,
-  secondaryAvailable: true,
-  activeRegion: "US East",
+  secondaryAvailable: false,
+  activeRegion: "Asia Pacific (Sydney)",
   failoverCount: 0,
   responseTime: null,
   records: [],
@@ -95,19 +95,11 @@ function navigate(screenName) {
 
 function getAvailableRegion() {
   if (state.primaryAvailable) {
-    return {
-      name: "US East",
-      id: config.primaryRegion
-    };
+    return { name: "Asia Pacific (Sydney)", id: config.primaryRegion };
   }
-
-  if (state.secondaryAvailable) {
-    return {
-      name: "EU West",
-      id: config.secondaryRegion
-    };
+  if (config.secondaryUrl && state.secondaryAvailable) {
+    return { name: "Secondary Region", id: config.secondaryRegion };
   }
-
   return null;
 }
 
@@ -127,9 +119,9 @@ function renderRegionStatuses() {
     ? "Online"
     : "Offline";
 
-  const secondaryText = state.secondaryAvailable
-    ? "Online"
-    : "Offline";
+  const secondaryText = config.secondaryUrl
+    ? (state.secondaryAvailable ? "Online" : "Offline")
+    : "Not Deployed";
 
   const primaryIds = [
     "primaryStatus",
@@ -409,20 +401,21 @@ function mockRequest(method, path, body = null) {
 
 
 async function realRequest(method, path, body = null) {
-  const regions = [
-    {
-      name: "US East",
-      id: config.primaryRegion,
-      url: config.primaryUrl,
-      isPrimary: true
-    },
-    {
-      name: "EU West",
+  const regions = [{
+    name: "Asia Pacific (Sydney)",
+    id: config.primaryRegion,
+    url: config.primaryUrl,
+    isPrimary: true
+  }];
+
+  if (config.secondaryUrl) {
+    regions.push({
+      name: "Secondary Region",
       id: config.secondaryRegion,
       url: config.secondaryUrl,
       isPrimary: false
-    }
-  ];
+    });
+  }
 
   const ordered = [...regions].sort((a, b) => {
     if (a.name === state.activeRegion) return -1;
@@ -475,18 +468,10 @@ async function realRequest(method, path, body = null) {
 
       state.activeRegion = region.name;
 
-      if (
-        region.name === "EU West" &&
-        previousRegion !== "EU West"
-      ) {
+      if (!region.isPrimary && previousRegion !== "Secondary Region") {
         state.failoverCount++;
-
-        addActivity(
-          "Automatic failover triggered",
-          "Primary endpoint failed. Traffic switched to EU West."
-        );
-
-        showToast("Automatic failover: EU West is active.");
+        addActivity("Automatic failover triggered", "Primary endpoint failed. Traffic switched to the configured secondary endpoint.");
+        showToast("Automatic failover: secondary endpoint is active.");
       }
 
       if (result.item) {
@@ -578,10 +563,7 @@ async function runHealthCheck() {
 
       const result = await response.json();
 
-      return (
-        result.success === true &&
-        result.status === "healthy"
-      );
+      return result.status === "healthy";
 
     } catch (error) {
       return false;
@@ -640,8 +622,8 @@ async function runHealthCheck() {
       oldActiveRegion !== "Unavailable"
     ) {
       if (
-        selected.name === "EU West" &&
-        oldActiveRegion !== "EU West"
+        selected.name === "Secondary Region" &&
+        oldActiveRegion !== "Secondary Region"
       ) {
         state.failoverCount++;
       }
@@ -652,7 +634,7 @@ async function runHealthCheck() {
 
     addActivity(
       "Health check completed",
-      `US East: ${primaryResult ? "Online" : "Offline"}, EU West: ${secondaryResult ? "Online" : "Offline"}.`
+      `Sydney: ${primaryResult ? "Online" : "Offline"}, secondary: ${config.secondaryUrl ? (secondaryResult ? "Online" : "Offline") : "Not Deployed"}.`
     );
 
   } else {
@@ -703,34 +685,18 @@ function simulatePrimaryFailure() {
 
   state.primaryAvailable = false;
 
-  if (state.secondaryAvailable) {
+  if (config.secondaryUrl && state.secondaryAvailable) {
     state.failoverCount++;
-    state.activeRegion = "EU West";
-
-    $("simulationMessage").textContent =
-      "Primary region is offline. Traffic has switched to EU West.";
-
-    addActivity(
-      "Failover triggered",
-      "US East became unavailable. Requests switched to EU West."
-    );
-
-    showToast("Failover successful: EU West is active.");
-
+    state.activeRegion = "Secondary Region";
+    $("simulationMessage").textContent = "Sydney is unavailable. Traffic switched to the configured secondary endpoint.";
+    addActivity("Failover simulation", "Sydney became unavailable. Requests switched to the configured secondary endpoint.");
+    showToast("Secondary endpoint is active.");
   } else {
     state.activeRegion = "Unavailable";
-
-    $("simulationMessage").textContent =
-      "Both regions are unavailable. No region can serve requests.";
-
-    addActivity(
-      "Service unavailable",
-      "Both regions are offline."
-    );
-
-    showToast("Both regions are unavailable.");
+    $("simulationMessage").textContent = "Sydney is unavailable and no secondary AWS region is deployed. This is a simulation only.";
+    addActivity("Service unavailable (simulation)", "No deployed secondary endpoint is configured.");
+    showToast("No secondary endpoint is configured.");
   }
-
   updateActiveRegion();
 }
 
@@ -740,7 +706,7 @@ function restorePrimary() {
   const wasOffline = !state.primaryAvailable;
 
   state.primaryAvailable = true;
-  state.activeRegion = "US East";
+  state.activeRegion = "Asia Pacific (Sydney)";
 
   $("simulationMessage").textContent =
     "US East has been restored. Primary region is available again.";
@@ -748,7 +714,7 @@ function restorePrimary() {
   if (wasOffline) {
     addActivity(
       "Primary region restored",
-      "US East is available again. New requests will use the primary region."
+      "Asia Pacific (Sydney) is available again. New requests will use the primary region."
     );
   }
 
@@ -805,7 +771,7 @@ function loadSettings() {
         Number(values.timeoutMs) || config.timeoutMs || 3500;
 
       config.tableName =
-        values.tableName || config.tableName || "HighAvailabilityItems";
+        values.tableName || config.tableName || "ProjectRecords";
 
     } catch (error) {
       console.warn("Could not load saved settings.", error);
@@ -816,7 +782,7 @@ function loadSettings() {
   $("secondaryUrl").value = config.secondaryUrl || "";
   $("timeoutMs").value = config.timeoutMs || 3500;
   $("tableName").value =
-    config.tableName || "HighAvailabilityItems";
+    config.tableName || "ProjectRecords";
 
   $("primaryEndpointDisplay").textContent =
     config.primaryUrl || "Not configured";
@@ -875,19 +841,19 @@ function saveSettings(event) {
 function resetSettings() {
   localStorage.removeItem("haApiSettings");
 
-  config.primaryUrl = "http://127.0.0.1:8000";
-  config.secondaryUrl = "http://127.0.0.1:8001";
-  config.timeoutMs = 3500;
-  config.tableName = "HighAvailabilityItems";
+  config.primaryUrl = "https://we5hbm8hrk.execute-api.ap-southeast-2.amazonaws.com";
+  config.secondaryUrl = "";
+  config.timeoutMs = 5000;
+  config.tableName = "ProjectRecords";
 
   loadSettings();
   renderRegionStatuses();
 
-  showToast("Settings reset to local server defaults.");
+  showToast("Settings reset to AWS Sydney defaults.");
 
   addActivity(
     "Settings reset",
-    "Local API endpoint settings restored."
+    "AWS Sydney API endpoint settings restored."
   );
 }
 
