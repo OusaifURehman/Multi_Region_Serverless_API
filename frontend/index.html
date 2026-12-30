@@ -386,13 +386,39 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Title</th><th>Description</th><th>Created</th><th>Region</th></tr></thead>
+                <thead><tr><th>Title</th><th>Description</th><th>Created / Updated</th><th>Region</th><th>Actions</th></tr></thead>
                 <tbody id="recordsTable"></tbody>
               </table>
             </div>
             <p id="recordsLabel" class="muted small-note">0 records</p>
           </div>
         </section>
+
+        <!-- Record details and edit modal -->
+        <div id="recordModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
+          <div class="modal-panel">
+            <div class="modal-heading">
+              <h2 id="recordModalTitle">Record details</h2>
+              <button id="recordModalClose" class="modal-close" type="button" aria-label="Close dialog">×</button>
+            </div>
+            <pre id="recordModalBody" class="record-detail-body"></pre>
+            <form id="recordModalForm" class="hidden">
+              <input id="editRecordId" type="hidden">
+              <div class="form-field">
+                <label for="editRecordTitle">Record title</label>
+                <input id="editRecordTitle" type="text" required maxlength="100">
+              </div>
+              <div class="form-field">
+                <label for="editRecordDescription">Description</label>
+                <textarea id="editRecordDescription" rows="4" required maxlength="500"></textarea>
+              </div>
+              <div class="button-row">
+                <button id="saveRecordBtn" class="btn btn-primary" type="submit">Save changes</button>
+                <button id="recordModalCancel" class="btn btn-secondary" type="button">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
 
         <!-- 8. Monitoring and Logs -->
         <section id="monitoring" class="screen">
