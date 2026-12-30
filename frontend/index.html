@@ -91,56 +91,56 @@
           </div>
 
           <div class="notice">
-            <strong>Demo environment:</strong> Metrics and API responses on this screen are simulated until AWS deployment.
+            <strong>Live AWS connection:</strong> Requests use the deployed Sydney API Gateway, Lambda and DynamoDB. Failover controls are frontend simulations only.
           </div>
 
           <div class="metric-grid">
             <article class="metric">
               <span class="metric-label">Active Region</span>
-              <strong id="activeRegion">US East</strong>
+              <strong id="activeRegion">Asia Pacific (Sydney)</strong>
               <small><span class="status-dot green"></span> Serving requests</small>
             </article>
             <article class="metric">
               <span class="metric-label">Response Time</span>
               <strong id="responseTime">-- ms</strong>
-              <small>Last simulated request</small>
+              <small>Last API request</small>
             </article>
             <article class="metric">
               <span class="metric-label">Failover Events</span>
               <strong id="failoverCount">0</strong>
-              <small>Automatic switches</small>
+              <small>Simulation events only</small>
             </article>
             <article class="metric">
               <span class="metric-label">Total Records</span>
               <strong id="recordCount">0</strong>
-              <small>Demo records</small>
+              <small>Records from ProjectRecords</small>
             </article>
           </div>
 
           <div class="section-heading">
             <h2>Regional Availability</h2>
-            <span class="muted">Current simulated status</span>
+            <span class="muted">Live primary status; secondary not deployed</span>
           </div>
 
           <div class="region-grid">
             <article class="region-card">
               <div class="region-card-top">
-                <span class="region-code">US</span>
+                <span class="region-code">AU</span>
                 <span id="primaryStatus" class="status-pill online">Online</span>
               </div>
-              <h3>US East</h3>
-              <p>Primary API region</p>
-              <div class="region-detail"><span>Region ID</span><strong>us-east-1</strong></div>
+              <h3>Asia Pacific (Sydney)</h3>
+              <p>Live primary API region</p>
+              <div class="region-detail"><span>Region ID</span><strong>ap-southeast-2</strong></div>
             </article>
 
             <article class="region-card">
               <div class="region-card-top">
                 <span class="region-code">EU</span>
-                <span id="secondaryStatus" class="status-pill online">Online</span>
+                <span id="secondaryStatus" class="status-pill">Not Deployed</span>
               </div>
-              <h3>EU West</h3>
-              <p>Secondary API region</p>
-              <div class="region-detail"><span>Region ID</span><strong>eu-west-1</strong></div>
+              <h3>Secondary Region</h3>
+              <p>Not deployed</p>
+              <div class="region-detail"><span>Region ID</span><strong>Not configured</strong></div>
             </article>
           </div>
 
@@ -156,7 +156,7 @@
           <div class="page-intro">
             <div>
               <h1>Regional Overview</h1>
-              <p>Review the two regions participating in the high-availability setup.</p>
+              <p>Review the live Sydney deployment and the planned secondary-region design.</p>
             </div>
           </div>
 
@@ -166,8 +166,8 @@
                 <span class="region-code">US</span>
                 <span id="regionPrimaryStatus" class="status-pill online">Online</span>
               </div>
-              <h2>US East</h2>
-              <p>Primary serverless API</p>
+              <h2>Asia Pacific (Sydney)</h2>
+              <p>Deployed primary serverless API</p>
               <div class="detail-list">
                 <div><span>AWS Region</span><strong>us-east-1</strong></div>
                 <div><span>Role</span><strong>Primary</strong></div>
@@ -179,10 +179,10 @@
             <article class="region-card">
               <div class="region-card-top">
                 <span class="region-code">EU</span>
-                <span id="regionSecondaryStatus" class="status-pill online">Online</span>
+                <span id="regionSecondaryStatus" class="status-pill">Not Deployed</span>
               </div>
-              <h2>EU West</h2>
-              <p>Secondary serverless API</p>
+              <h2>Secondary Region (Not Deployed)</h2>
+              <p>No secondary API deployment</p>
               <div class="detail-list">
                 <div><span>AWS Region</span><strong>eu-west-1</strong></div>
                 <div><span>Role</span><strong>Secondary</strong></div>
@@ -199,11 +199,11 @@
               <span class="flow-arrow">→</span>
               <div class="architecture-node">Failover Controller</div>
               <span class="flow-arrow">→</span>
-              <div class="architecture-node">US East / EU West</div>
+              <div class="architecture-node">Sydney (Live) / Secondary (Planned)</div>
               <span class="flow-arrow">→</span>
-              <div class="architecture-node">DynamoDB Global Table</div>
+              <div class="architecture-node">DynamoDB ProjectRecords</div>
             </div>
-            <p class="muted small-note">This illustrates the intended architecture. Live AWS resources are not connected in demo mode.</p>
+            <p class="muted small-note">Live path: S3 website → API Gateway → Lambda → DynamoDB. A second AWS region and Global Tables are not deployed.</p>
           </div>
         </section>
 
@@ -212,14 +212,14 @@
           <div class="page-intro">
             <div>
               <h1>API Endpoints</h1>
-              <p>Review the configured API endpoints for both regions.</p>
+              <p>Review the deployed Sydney API endpoint. A secondary endpoint is not configured.</p>
             </div>
           </div>
 
           <div class="panel">
             <div class="table-heading">
               <h3>Configured Endpoints</h3>
-              <span class="demo-tag">SIMULATED</span>
+              <span class="demo-tag">LIVE API CONFIG</span>
             </div>
             <div class="table-wrap">
               <table>
@@ -228,19 +228,19 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>US East</td><td>us-east-1</td>
+                    <td>Asia Pacific (Sydney)</td><td>us-east-1</td>
                     <td id="primaryEndpointDisplay">Not configured</td>
                     <td>Primary</td><td id="endpointPrimaryStatus">Online</td>
                   </tr>
                   <tr>
-                    <td>EU West</td><td>eu-west-1</td>
+                    <td>Secondary (not deployed)</td><td>eu-west-1</td>
                     <td id="secondaryEndpointDisplay">Not configured</td>
                     <td>Secondary</td><td id="endpointSecondaryStatus">Online</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p class="muted small-note">Add deployed Function URL values in Settings after AWS setup.</p>
+            <p class="muted small-note">The primary endpoint is API Gateway. The secondary endpoint is blank because no second region is deployed.</p>
           </div>
 
           <div class="panel">
@@ -263,16 +263,16 @@
 
           <div class="health-grid">
             <article class="panel">
-              <p class="eyebrow">PRIMARY REGION</p>
+              <p class="eyebrow">LIVE PRIMARY REGION</p>
               <h2>US East</h2>
               <div id="healthPrimary" class="health-result">Not tested</div>
-              <p class="muted">us-east-1</p>
+              <p class="muted">ap-southeast-2</p>
             </article>
             <article class="panel">
               <p class="eyebrow">SECONDARY REGION</p>
-              <h2>EU West</h2>
+              <h2>Not Deployed</h2>
               <div id="healthSecondary" class="health-result">Not tested</div>
-              <p class="muted">eu-west-1</p>
+              <p class="muted">No region configured</p>
             </article>
           </div>
 
@@ -297,22 +297,22 @@
           </div>
 
           <div class="notice warning-notice">
-            This control changes simulated availability only. It does not stop or modify any AWS resource.
+            This control changes frontend simulation state only. It does not stop or modify any AWS resource.
           </div>
 
           <div class="panel">
             <h3>Primary Region Control</h3>
             <div class="control-row">
               <div>
-                <strong>US East availability</strong>
-                <p class="muted">Temporarily simulate a primary region outage.</p>
+                <strong>Asia Pacific (Sydney) availability</strong>
+                <p class="muted">Temporarily simulate a Sydney outage in the frontend only.</p>
               </div>
               <button id="simulateFailureBtn" class="btn btn-danger">Simulate Primary Failure</button>
             </div>
             <div class="detail-list">
               <div><span>Primary region</span><strong id="failoverPrimaryState">Online</strong></div>
-              <div><span>Secondary region</span><strong id="failoverSecondaryState">Online</strong></div>
-              <div><span>Current serving region</span><strong id="failoverActiveRegion">US East</strong></div>
+              <div><span>Secondary region</span><strong id="failoverSecondaryState">Not Deployed</strong></div>
+              <div><span>Current serving region</span><strong id="failoverActiveRegion">Asia Pacific (Sydney)</strong></div>
               <div><span>Total failover events</span><strong id="failoverTotal">0</strong></div>
             </div>
           </div>
@@ -329,16 +329,16 @@
           <div class="page-intro">
             <div>
               <h1>Database Overview</h1>
-              <p>View the planned cloud-native database configuration.</p>
+              <p>View the deployed DynamoDB configuration.</p>
             </div>
-            <span class="demo-tag">NOT CONNECTED</span>
+            <span class="demo-tag">LIVE TABLE</span>
           </div>
 
           <div class="metric-grid">
             <article class="metric"><span class="metric-label">Database</span><strong>DynamoDB</strong><small>Cloud-native NoSQL</small></article>
-            <article class="metric"><span class="metric-label">Table</span><strong>HighAvailabilityItems</strong><small>Planned table name</small></article>
-            <article class="metric"><span class="metric-label">Regions</span><strong>2</strong><small>US East and EU West</small></article>
-            <article class="metric"><span class="metric-label">Replication</span><strong>Global</strong><small>Global Tables planned</small></article>
+            <article class="metric"><span class="metric-label">Table</span><strong>ProjectRecords</strong><small>Deployed DynamoDB table</small></article>
+            <article class="metric"><span class="metric-label">Regions</span><strong>1</strong><small>Sydney deployed</small></article>
+            <article class="metric"><span class="metric-label">Replication</span><strong>Single region</strong><small>Global Tables not enabled</small></article>
           </div>
 
           <div class="panel">
@@ -348,9 +348,9 @@
               <div><span>Table name</span><strong>HighAvailabilityItems</strong></div>
               <div><span>Primary region</span><strong>us-east-1</strong></div>
               <div><span>Secondary region</span><strong>eu-west-1</strong></div>
-              <div><span>Replication model</span><strong>DynamoDB Global Tables</strong></div>
+              <div><span>Replication model</span><strong>Single-region table</strong></div>
             </div>
-            <p class="small-note muted">These are planned project settings, not live database measurements. Actual replication and consistency must be verified after deployment.</p>
+            <p class="small-note muted">This is the deployed table configuration. Cross-region replication is not enabled.</p>
           </div>
         </section>
 
@@ -359,7 +359,7 @@
           <div class="page-intro">
             <div>
               <h1>API Records</h1>
-              <p>Create and browse records through the demo API.</p>
+              <p>Create and browse records through the live AWS API.</p>
             </div>
             <button class="btn btn-secondary" id="refreshBtn">Refresh records</button>
           </div>
@@ -399,7 +399,7 @@
           <div class="page-intro">
             <div>
               <h1>Monitoring & Activity Logs</h1>
-              <p>Review API requests, health checks and simulated failover events.</p>
+              <p>Review API requests, health checks and frontend failover simulations.</p>
             </div>
             <button class="btn btn-secondary" id="clearLogsBtn">Clear logs</button>
           </div>
@@ -418,7 +418,7 @@
           <div class="page-intro">
             <div>
               <h1>Settings & Configuration</h1>
-              <p>Configure local demo settings and prepare endpoints for deployment.</p>
+              <p>Configure the deployed API endpoint and optional secondary endpoint.</p>
             </div>
           </div>
 
@@ -429,16 +429,16 @@
           <form id="settingsForm" class="panel settings-form">
             <h3>Regional API URLs</h3>
             <div class="form-field">
-              <label for="primaryUrl">US East Function URL</label>
-              <input id="primaryUrl" type="url" placeholder="https://your-primary-url.lambda-url...">
+              <label for="primaryUrl">Sydney API Gateway URL</label>
+              <input id="primaryUrl" type="url" placeholder="https://your-api-id.execute-api.ap-southeast-2.amazonaws.com">
             </div>
             <div class="form-field">
-              <label for="secondaryUrl">EU West Function URL</label>
-              <input id="secondaryUrl" type="url" placeholder="https://your-secondary-url.lambda-url...">
+              <label for="secondaryUrl">Secondary API URL (optional)</label>
+              <input id="secondaryUrl" type="url" placeholder="Leave blank: no secondary region deployed">
             </div>
             <div class="form-field">
               <label for="timeoutMs">Request timeout (milliseconds)</label>
-              <input id="timeoutMs" type="number" min="500" max="30000" value="3500">
+              <input id="timeoutMs" type="number" min="500" max="30000" value="5000">
             </div>
             <div class="form-field">
               <label for="tableName">DynamoDB table name</label>
@@ -455,8 +455,8 @@
             <div class="detail-list">
               <div><span>Project</span><strong>Multi-Region Serverless API</strong></div>
               <div><span>Frontend mode</span><strong>Browser-based JavaScript</strong></div>
-              <div><span>Backend</span><strong>AWS Lambda (planned)</strong></div>
-              <div><span>Database</span><strong>Amazon DynamoDB (planned)</strong></div>
+              <div><span>Backend</span><strong>AWS Lambda (deployed)</strong></div>
+              <div><span>Database</span><strong>Amazon DynamoDB (deployed)</strong></div>
             </div>
           </div>
         </section>
