@@ -246,8 +246,11 @@
           <div class="panel">
             <h3>Available API Routes</h3>
             <div class="route-row"><span class="method get">GET</span><code>/health</code><span>Check API availability</span></div>
-            <div class="route-row"><span class="method get">GET</span><code>/items</code><span>Retrieve database records</span></div>
+            <div class="route-row"><span class="method get">GET</span><code>/items</code><span>Retrieve all database records</span></div>
             <div class="route-row"><span class="method post">POST</span><code>/items</code><span>Create a new record</span></div>
+            <div class="route-row"><span class="method get">GET</span><code>/items/{id}</code><span>View one record</span></div>
+            <div class="route-row"><span class="method put">PUT</span><code>/items/{id}</code><span>Update an existing record</span></div>
+            <div class="route-row"><span class="method delete">DELETE</span><code>/items/{id}</code><span>Delete a record</span></div>
           </div>
         </section>
 
