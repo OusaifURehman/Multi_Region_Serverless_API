@@ -1,6 +1,8 @@
 import json
 import os
 import uuid
+import hashlib
+from boto3.dynamodb.types import TypeSerializer
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -16,7 +18,7 @@ HEADERS = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type"
+    "Access-Control-Allow-Headers": "Content-Type,Idempotency-Key"
 }
 
 
@@ -59,10 +61,10 @@ def lambda_handler(event, context):
 
         if method == "GET" and raw_path.rstrip("/") == "/items":
             result = table.scan()
-            items = result.get("Items", [])
+            items = [item for item in result.get("Items", []) if not str(item.get("id", "")).startswith("idempotency#")]
             while result.get("LastEvaluatedKey"):
                 result = table.scan(ExclusiveStartKey=result["LastEvaluatedKey"])
-                items.extend(result.get("Items", []))
+                items.extend(item for item in result.get("Items", []) if not str(item.get("id", "")).startswith("idempotency#"))
             items.sort(key=lambda item: item.get("createdAt", ""), reverse=True)
             return response(200, {
                 "success": True,
@@ -92,7 +94,47 @@ def lambda_handler(event, context):
                 "createdAt": datetime.now(timezone.utc).isoformat(),
                 "createdInRegion": REGION
             }
-            table.put_item(Item=item)
+            idempotency_key = (event.get("headers") or {}).get("idempotency-key") or (event.get("headers") or {}).get("Idempotency-Key")
+            if idempotency_key:
+                if len(str(idempotency_key)) > 200:
+                    return response(400, {"success": False, "message": "Idempotency-Key is too long."})
+                key_item_id = "idempotency#" + str(idempotency_key)
+                fingerprint = hashlib.sha256(json.dumps({"title": title, "description": description}, sort_keys=True).encode("utf-8")).hexdigest()
+                marker = {
+                    "id": key_item_id,
+                    "requestHash": fingerprint,
+                    "responseItem": item,
+                    "createdAt": item["createdAt"]
+                }
+                serializer = TypeSerializer()
+                try:
+                    table.meta.client.transact_write_items(TransactItems=[
+                        {"Put": {
+                            "TableName": TABLE_NAME,
+                            "Item": {key: serializer.serialize(value) for key, value in marker.items()},
+                            "ConditionExpression": "attribute_not_exists(id)"
+                        }},
+                        {"Put": {
+                            "TableName": TABLE_NAME,
+                            "Item": {key: serializer.serialize(value) for key, value in item.items()},
+                            "ConditionExpression": "attribute_not_exists(id)"
+                        }}
+                    ])
+                except ClientError as transaction_error:
+                    existing = table.get_item(Key={"id": key_item_id}, ConsistentRead=True).get("Item")
+                    if not existing:
+                        raise transaction_error
+                    if existing.get("requestHash") != fingerprint:
+                        return response(409, {"success": False, "message": "Idempotency key was already used with a different request."})
+                    return response(200, {
+                        "success": True,
+                        "message": "Duplicate request safely ignored; original record returned.",
+                        "item": existing.get("responseItem"),
+                        "region": REGION,
+                        "idempotentReplay": True
+                    })
+            else:
+                table.put_item(Item=item)
             return response(201, {
                 "success": True,
                 "message": "Record created successfully.",
