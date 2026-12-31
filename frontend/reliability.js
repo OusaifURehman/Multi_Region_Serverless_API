@@ -45,7 +45,7 @@
         if (injected.remaining > 0) {
           injected.remaining--;
           if (injected.mode === "timeout") await sleep(Math.max(6000, Number(apiConfig.timeoutMs) + 1000));
-          else if (injected.mode === "server") return new Response(JSON.stringify({success:false,message:"Simulated HTTP 503 failure"}), {status:503, headers:{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"}});
+          else if (injected.mode === "server") throw new Error("Simulated HTTP 503 failure");
         }
         const response = await nativeFetch(input, { ...init, headers, cache: "no-store" });
         if (!response.ok && response.status >= 500) throw new Error("HTTP " + response.status);
