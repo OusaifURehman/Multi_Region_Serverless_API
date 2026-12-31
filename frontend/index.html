@@ -48,6 +48,7 @@
         <button class="nav-link" data-screen="database">Database Overview</button>
         <button class="nav-link" data-screen="records">API Records</button>
         <button class="nav-link" data-screen="monitoring">Monitoring & Logs</button>
+        <button class="nav-link" id="reliabilityNav" type="button">Reliability Center</button>
         <button class="nav-link" data-screen="settings">Settings</button>
       </nav>
 
@@ -442,6 +443,24 @@
           </div>
         </section>
 
+        <!-- Reliability engineering workspace -->
+        <section id="reliability" class="screen">
+          <div class="page-intro"><div><h1>Reliability Center</h1><p>Live client-side resilience controls and measurements for the deployed Sydney API.</p></div><span class="demo-tag">LIVE REQUEST METRICS</span></div>
+          <div class="notice"><strong>Scope:</strong> Circuit breaker and retry controls protect browser-to-API requests. They do not create a second AWS region. Metrics are collected in this browser session; CloudWatch remains the source for AWS-side logs.</div>
+          <div class="metric-grid">
+            <article class="metric"><span class="metric-label">API Requests</span><strong id="relTotal">0</strong><small>Total observed requests</small></article>
+            <article class="metric"><span class="metric-label">Successful</span><strong id="relSuccess">0</strong><small>Successful API responses</small></article>
+            <article class="metric"><span class="metric-label">Failed</span><strong id="relFailed">0</strong><small>Final failed requests</small></article>
+            <article class="metric"><span class="metric-label">Automatic Retries</span><strong id="relRetries">0</strong><small>Retry attempts performed</small></article>
+          </div>
+          <div class="health-grid">
+            <article class="panel"><p class="eyebrow">CIRCUIT BREAKER</p><h2 id="relBreaker" class="reliability-state closed">CLOSED</h2><p class="muted">Opens after 3 consecutive failed API calls. After 15 seconds it permits a recovery probe.</p><button id="resetBreakerBtn" class="btn btn-secondary" type="button">Reset breaker</button></article>
+            <article class="panel"><p class="eyebrow">PERFORMANCE</p><div class="detail-list"><div><span>Average latency</span><strong id="relLatency">—</strong></div><div><span>Last request latency</span><strong id="relLastLatency">—</strong></div><div><span>Recovery time</span><strong id="relRecovery">—</strong></div></div></article>
+          </div>
+          <div class="panel"><h3>Failure Simulator</h3><p class="muted">Arm one controlled failure, then run a health request. This does not modify AWS resources.</p><div class="failure-controls"><select id="failureMode"><option value="server">HTTP 503 server error</option><option value="timeout">Request timeout</option></select><button id="injectFailureBtn" class="btn btn-danger" type="button">Arm next failure</button><button id="runReliabilityTest" class="btn btn-primary" type="button">Send test request</button></div><p id="failureNotice" class="small-note muted" role="status">No failure is armed.</p></div>
+          <div class="panel"><h3>Recent API Request Activity</h3><div id="reliabilityEvents" class="reliability-events"><p class="muted">No API requests recorded yet.</p></div></div>
+        </section>
+
         <!-- 9. Settings -->
         <section id="settings" class="screen">
           <div class="page-intro">
@@ -499,5 +518,6 @@
 
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="reliability.js"></script>
 </body>
 </html>
