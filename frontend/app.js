@@ -856,105 +856,37 @@ async function deleteRecord(id) {
 
 function loadSettings() {
   const saved = localStorage.getItem("haApiSettings");
-
   if (saved) {
     try {
       const values = JSON.parse(saved);
-
-      config.primaryUrl =
-        values.primaryUrl || config.primaryUrl || "";
-
-      config.secondaryUrl =
-        values.secondaryUrl || config.secondaryUrl || "";
-
-      config.timeoutMs =
-        Number(values.timeoutMs) || config.timeoutMs || 3500;
-
-      config.tableName =
-        values.tableName || config.tableName || "ProjectRecords";
-
+      config.timeoutMs = Number(values.timeoutMs) || 5000;
     } catch (error) {
-      console.warn("Could not load saved settings.", error);
+      console.warn("Could not load saved reliability settings.", error);
     }
   }
-
-  $("primaryUrl").value = config.primaryUrl || "";
-  $("secondaryUrl").value = config.secondaryUrl || "";
-  $("timeoutMs").value = config.timeoutMs || 3500;
-  $("tableName").value =
-    config.tableName || "ProjectRecords";
-
-  $("primaryEndpointDisplay").textContent =
-    config.primaryUrl || "Not configured";
-
-  $("secondaryEndpointDisplay").textContent =
-    config.secondaryUrl || "Not configured";
+  if ($("timeoutMs")) $("timeoutMs").value = config.timeoutMs || 5000;
+  if ($("primaryEndpointInfo")) $("primaryEndpointInfo").textContent = config.primaryUrl || "Not configured";
 }
 
 function saveSettings(event) {
   event.preventDefault();
-
-  const primaryUrl = $("primaryUrl").value.trim();
-  const secondaryUrl = $("secondaryUrl").value.trim();
   const timeoutMs = Number($("timeoutMs").value);
-  const tableName = $("tableName").value.trim();
-
-  if (
-    timeoutMs < 500 ||
-    timeoutMs > 30000 ||
-    !Number.isFinite(timeoutMs)
-  ) {
+  if (!Number.isFinite(timeoutMs) || timeoutMs < 500 || timeoutMs > 30000) {
     showToast("Timeout must be between 500 and 30000 milliseconds.");
     return;
   }
-
-  if (!tableName) {
-    showToast("Please enter a table name.");
-    return;
-  }
-
-  config.primaryUrl = primaryUrl;
-  config.secondaryUrl = secondaryUrl;
   config.timeoutMs = timeoutMs;
-  config.tableName = tableName;
-
-  localStorage.setItem(
-    "haApiSettings",
-    JSON.stringify({
-      primaryUrl,
-      secondaryUrl,
-      timeoutMs,
-      tableName
-    })
-  );
-
-  renderRegionStatuses();
-
-  showToast("Settings saved in this browser.");
-
-  addActivity(
-    "Settings updated",
-    "Local application settings were saved."
-  );
+  localStorage.setItem("haApiSettings", JSON.stringify({ timeoutMs }));
+  showToast("Reliability settings saved in this browser.");
+  addActivity("Reliability settings updated", "API request timeout was changed.");
 }
 
 function resetSettings() {
   localStorage.removeItem("haApiSettings");
-
-  config.primaryUrl = "https://we5hbm8hrk.execute-api.ap-southeast-2.amazonaws.com";
-  config.secondaryUrl = "";
   config.timeoutMs = 5000;
-  config.tableName = "ProjectRecords";
-
   loadSettings();
-  renderRegionStatuses();
-
-  showToast("Settings reset to AWS Sydney defaults.");
-
-  addActivity(
-    "Settings reset",
-    "AWS Sydney API endpoint settings restored."
-  );
+  showToast("Reliability settings reset.");
+  addActivity("Settings reset", "Default request timeout restored.");
 }
 
 // APPLICATION START
