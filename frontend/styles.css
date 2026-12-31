@@ -946,3 +946,17 @@ td {
   color: #a9443d;
   background: #f8e9e7;
 }
+
+
+/* Reliability Center */
+.reliability-state { display:inline-block; padding:9px 13px; border-radius:3px; font-size:15px; letter-spacing:.5px; }
+.reliability-state.closed { color:#25633b; background:#e8f4eb; }
+.reliability-state.open { color:#a33e38; background:#f9e9e7; }
+.reliability-state.half-open { color:#8b6524; background:#f8f0df; }
+.failure-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.failure-controls select { width:auto; min-width:210px; }
+.reliability-events { display:grid; gap:0; }
+.reliability-event { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:15px; align-items:center; padding:12px 0; border-top:1px solid var(--border); font-size:12px; }
+.reliability-event small { color:var(--muted); }
+.good-text { color:#34724b; } .bad-text { color:#a9443d; }
+@media(max-width:700px) { .reliability-event { grid-template-columns:1fr auto; } .reliability-event small { grid-column:1/-1; } }
