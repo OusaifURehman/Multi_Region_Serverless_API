@@ -471,26 +471,21 @@
           </div>
 
           <div class="notice">
-            Endpoint values are saved in this browser for demo purposes. They do not deploy or configure AWS services.
+            Deployment endpoints and database identifiers are managed in AWS, not edited from this browser. Only the client request timeout is configurable here.
           </div>
 
           <form id="settingsForm" class="panel settings-form">
-            <h3>Regional API URLs</h3>
-            <div class="form-field">
-              <label for="primaryUrl">Sydney API Gateway URL</label>
-              <input id="primaryUrl" type="url" placeholder="https://your-api-id.execute-api.ap-southeast-2.amazonaws.com">
-            </div>
-            <div class="form-field">
-              <label for="secondaryUrl">Secondary API URL (optional)</label>
-              <input id="secondaryUrl" type="url" placeholder="Leave blank: no secondary region deployed">
+            <h3>Reliability Configuration</h3>
+            <div class="detail-list">
+              <div><span>Live API endpoint</span><strong id="primaryEndpointInfo">Loading...</strong></div>
+              <div><span>AWS Region</span><strong>ap-southeast-2 (Sydney)</strong></div>
+              <div><span>DynamoDB table</span><strong>ProjectRecords</strong></div>
+              <div><span>Retry policy</span><strong>Up to 3 attempts for safe/idempotent requests</strong></div>
+              <div><span>Circuit breaker</span><strong>3 consecutive failures · 15 second recovery window</strong></div>
             </div>
             <div class="form-field">
               <label for="timeoutMs">Request timeout (milliseconds)</label>
               <input id="timeoutMs" type="number" min="500" max="30000" value="5000">
-            </div>
-            <div class="form-field">
-              <label for="tableName">DynamoDB table name</label>
-              <input id="tableName" type="text" value="ProjectRecords">
             </div>
             <div class="button-row">
               <button class="btn btn-primary" type="submit">Save settings</button>
